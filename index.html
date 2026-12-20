@@ -39,8 +39,8 @@ button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;bo
 <li>Tell Claude: did the podcast keep going, pause, or duck?</li>
 </ol>
 <div class="vid" id="v"><div id="p"></div></div>
-<p id="s2" style="color:#9fb3a7;font-size:15px">Tip: turn your phone sideways in full screen. Tap Fill to cover the whole screen, ✕ to exit. Sound on plays the video's own audio, which pauses your podcast. Sound off brings podcast mode back. For no browser bars at all, add this page to your Home Screen and open it from there.</p>
-<button id="go">Play muted</button><button id="fs">Full screen</button><button id="st">Stop</button><button id="snd">Sound off</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button>
+<p id="s2" style="color:#9fb3a7;font-size:15px">Tip: turn your phone sideways in full screen. Tap Fill to cover the whole screen, ✕ to exit. Tap Sound on to hear the video (this pauses your podcast). Tap Sound off to go back to podcast mode. For no browser bars at all, add this page to your Home Screen and open it from there.</p>
+<button id="go">Play muted</button><button id="fs">Full screen</button><button id="st">Stop</button><button id="snd">Sound on</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button>
 <p id="s">Loading player…</p>
 <script>
 {
@@ -63,7 +63,7 @@ button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;bo
   document.getElementById('fs').addEventListener('click', () => { full(true); if (player) { if (!sound) player.mute(); player.playVideo(); } });
   let sound = false;
   const snd = document.getElementById('snd');
-  snd.addEventListener('click', () => { if (!player) return; sound = !sound; if (sound) { player.unMute(); player.setVolume(100); } else player.mute(); snd.textContent = sound ? 'Sound on' : 'Sound off'; });
+  snd.addEventListener('click', () => { if (!player) return; sound = !sound; if (sound) { player.unMute(); player.setVolume(100); } else player.mute(); snd.textContent = sound ? 'Sound off' : 'Sound on'; });
   const fit = document.getElementById('fit');
   fit.addEventListener('click', () => { const f = v.classList.toggle('fill'); fit.textContent = f ? 'Fit' : 'Fill'; });
   document.getElementById('x').addEventListener('click', () => full(false));
