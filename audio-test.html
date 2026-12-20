@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Podcast + video test</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0f1412;color:#eef3ef;font:17px/1.5 -apple-system,system-ui,sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:28px;line-height:1.1;margin:8px 0 12px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.vid div,.vid iframe{position:absolute;inset:0;width:100%;height:100%}
+ol{padding-left:20px}li{margin:6px 0}
+button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;border-radius:12px;padding:12px 18px;min-height:44px;margin:12px 8px 0 0}
+#s{color:#9fb3a7;font-size:15px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Does your podcast keep playing?</h1>
+<ol>
+<li>Start a podcast in Spotify or Apple Podcasts.</li>
+<li>Come back here and tap <b>Play muted</b>.</li>
+<li>Tell Claude: did the podcast keep going, pause, or duck?</li>
+</ol>
+<div class="vid"><div id="p"></div></div>
+<button id="go">Play muted</button><button id="st">Stop</button>
+<p id="s">Loading player…</p>
+<script>
+{
+  const s = document.getElementById('s');
+  let player;
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('p', {
+      videoId: 'g_tea8ZNk5A',
+      playerVars: { playsinline: 1, mute: 1, controls: 0, rel: 0, modestbranding: 1, loop: 1, playlist: 'g_tea8ZNk5A' },
+      events: {
+        onReady: () => { player.mute(); s.textContent = 'Ready. Start your podcast, then tap Play muted.'; },
+        onStateChange: e => { s.textContent = ['Ended','Playing (muted)','Paused','Buffering','',''][e.data] || 'Waiting'; },
+        onError: e => { s.textContent = 'Player error ' + e.data; }
+      }
+    });
+  };
+  document.getElementById('go').addEventListener('click', () => { if (player) { player.mute(); player.playVideo(); } });
+  document.getElementById('st').addEventListener('click', () => player && player.pauseVideo());
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.body.appendChild(tag);
+}
+</script>
+</body>
+</html>
