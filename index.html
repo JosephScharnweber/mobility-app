@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mobility</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,67 +11,185 @@
 <meta name="theme-color" content="#0f1412">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Podcast + video test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark}
-body{margin:0;background:#0f1412;color:#eef3ef;font:17px/1.5 -apple-system,system-ui,sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
-h1{font-size:28px;line-height:1.1;margin:8px 0 12px}
-.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
-.vid div,.vid iframe{position:absolute;inset:0;width:100%;height:100%}
-ol{padding-left:20px}li{margin:6px 0}
-.vid.full{position:fixed;inset:0;z-index:9;border-radius:0;aspect-ratio:auto;background:#000}
-.vid.full div,.vid.full iframe{inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
-.vid.full.fill div,.vid.full.fill iframe{width:max(100vw,177.78vh);height:max(56.25vw,100vh);margin:0;left:50%;top:50%;transform:translate(-50%,-50%)}
-#fit{display:none;position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:68px;margin:0;background:rgba(0,0,0,.55);color:#fff;border-radius:22px;padding:0 14px;font-size:15px}
-.on #fit{display:block}
-.on #snd{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:136px;margin:0;border-radius:22px;padding:0 14px;font-size:15px;background:rgba(0,0,0,.55);color:#fff}
-@media (orientation:portrait){.vid.full div,.vid.full iframe{width:100vw;height:56.25vw}}
-#x{display:none;position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:12px;margin:0;background:rgba(0,0,0,.55);color:#fff;border-radius:22px;width:44px;padding:0;font-size:22px}
-.on #x{display:block}
-button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;border-radius:12px;padding:12px 18px;min-height:44px;margin:12px 8px 0 0}
-#s{color:#9fb3a7;font-size:15px;margin-top:10px}
+:root{color-scheme:dark;--bg:#0f1412;--card:#18201c;--line:#26322c;--ink:#eef3ef;--mute:#9fb3a7;--acc:#7fe0a8;--warm:#f2c48d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
+body{padding:max(12px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2{font-family:Outfit,-apple-system,sans-serif;margin:0}
+h1{font-size:34px;line-height:1.05}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.stats{display:flex;gap:14px;text-align:right}
+.stats b{display:block;font:700 22px/1 Outfit,sans-serif;color:var(--acc)}
+.stats span{font-size:12px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:9px 15px;min-height:40px;font-size:15px;color:var(--mute)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0f1412;font-weight:600}
+.len .chip{font-size:14px;min-height:36px;padding:7px 13px}
+#count{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:8px;text-align:left;width:100%}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#000}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb em{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.75);color:#fff;font:600 12px/1 -apple-system,sans-serif;font-style:normal;padding:4px 6px;border-radius:5px}
+.item h3{font:600 15px/1.25 -apple-system,sans-serif;margin:0 0 4px}
+.item p{margin:0;font-size:13px;color:var(--mute)}
+.item .done{color:var(--acc)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+/* player */
+#player{display:none}
+.on-play #lib{display:none}.on-play #player{display:block}
+.back{background:none;color:var(--acc);font-weight:600;padding:8px 0;min-height:44px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 12px}
+.vid>div,.vid iframe{position:absolute;inset:0;width:100%;height:100%}
+#pt{font-size:24px;line-height:1.15}
+#pb{color:var(--mute);margin:4px 0 14px;font-size:14px}
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:50px;padding:10px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#0f1412}
+.btn.ok{color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+/* full screen */
+.vid.full{position:fixed;inset:0;z-index:9;border-radius:0;aspect-ratio:auto;margin:0}
+.vid.full>div,.vid.full iframe{inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+@media (orientation:portrait){.vid.full>div,.vid.full iframe{width:100vw;height:56.25vw}}
+.vid.full.fill>div,.vid.full.fill iframe{width:max(100vw,177.78vh);height:max(56.25vw,100vh);margin:0;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fsbar{display:none;position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));gap:8px}
+.is-full .fsbar{display:flex}
+.fsbar button{background:rgba(0,0,0,.55);color:#fff;border-radius:22px;min-height:44px;min-width:44px;padding:0 14px;font-size:15px}
+.is-full{overflow:hidden}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
-<h1>Does your podcast keep playing?</h1>
-<ol>
-<li>Start a podcast in Spotify or Apple Podcasts.</li>
-<li>Come back here and tap <b>Play muted</b>.</li>
-<li>Tell Claude: did the podcast keep going, pause, or duck?</li>
-</ol>
-<div class="vid" id="v"><div id="p"></div></div>
-<p id="s2" style="color:#9fb3a7;font-size:15px">Tip: turn your phone sideways in full screen. Tap Fill to cover the whole screen, ✕ to exit. Tap Sound on to hear the video (this pauses your podcast). Tap Sound off to go back to podcast mode. For no browser bars at all, add this page to your Home Screen and open it from there.</p>
-<button id="go">Play muted</button><button id="fs">Full screen</button><button id="st">Stop</button><button id="snd">Sound on</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button>
-<p id="s">Loading player…</p>
+<section id="lib">
+  <div class="top">
+    <h1>Mobility</h1>
+    <div class="stats"><div><b id="streak">0</b><span>day streak</span></div><div><b id="week">0</b><span>min this week</span></div></div>
+  </div>
+  <div class="chips" id="cats"></div>
+  <div class="chips len" id="lens"></div>
+  <div id="count"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="player">
+  <button class="back" id="back">‹ Library</button>
+  <div class="vid" id="v"><div id="yt"></div></div>
+  <h2 id="pt"></h2>
+  <p id="pb"></p>
+  <div class="ctrls">
+    <button class="btn pri" id="pp">Play</button>
+    <button class="btn" id="fs">Full screen</button>
+    <button class="btn" id="snd">Sound on</button>
+    <button class="btn" id="sv">☆ Save</button>
+    <button class="btn" id="dn" style="grid-column:1/-1">Mark done</button>
+  </div>
+  <p class="note">Video plays muted so your podcast keeps going. Tap Sound on to hear the instructor (this pauses your podcast).</p>
+</section>
+
+<div class="fsbar"><button id="fsnd">Sound on</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button></div>
+
+<script src="routines.js"></script>
 <script>
 {
-  const s = document.getElementById('s');
-  let player;
-  window.onYouTubeIframeAPIReady = () => {
-    player = new YT.Player('p', {
-      videoId: 'g_tea8ZNk5A',
-      playerVars: { playsinline: 1, mute: 1, controls: 0, rel: 0, modestbranding: 1, loop: 1, playlist: 'g_tea8ZNk5A' },
-      events: {
-        onReady: () => { player.mute(); s.textContent = 'Ready. Start your podcast, then tap Play muted.'; },
-        onStateChange: e => { s.textContent = ['Ended','Playing (muted)','Paused','Buffering','',''][e.data] || 'Waiting'; },
-        onError: e => { s.textContent = 'Player error ' + e.data; }
-      }
-    });
-  };
-  document.getElementById('go').addEventListener('click', () => { if (player) { if (!sound) player.mute(); player.playVideo(); } });
-  const v = document.getElementById('v');
-  const full = on => { v.classList.toggle('full', on); document.body.classList.toggle('on', on); document.body.style.overflow = on ? 'hidden' : ''; };
-  document.getElementById('fs').addEventListener('click', () => { full(true); if (player) { if (!sound) player.mute(); player.playVideo(); } });
-  let sound = false;
-  const snd = document.getElementById('snd');
-  snd.addEventListener('click', () => { if (!player) return; sound = !sound; if (sound) { player.unMute(); player.setVolume(100); } else player.mute(); snd.textContent = sound ? 'Sound off' : 'Sound on'; });
-  const fit = document.getElementById('fit');
-  fit.addEventListener('click', () => { const f = v.classList.toggle('fill'); fit.textContent = f ? 'Fit' : 'Fill'; });
-  document.getElementById('x').addEventListener('click', () => full(false));
-  document.getElementById('st').addEventListener('click', () => player && player.pauseVideo());
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api';
-  document.body.appendChild(tag);
+  const $ = id => document.getElementById(id);
+  const CATS = ['All', 'Full body', 'Hips', 'Lower back', 'Shoulders', 'Legs', 'Neck', 'Morning', 'Recovery', 'Evening', '★ Saved'];
+  const LENS = [['Any length', () => true], ['10–15 min', m => m <= 15], ['About 20', m => m >= 16 && m <= 22], ['25–40 min', m => m >= 25]];
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let st = load('mob-ui', { cat: 'All', len: 0 });
+  let log = load('mob-log', []);      // [{id, date:'YYYY-MM-DD', min}]
+  let saved = load('mob-saved', []);  // [id]
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  function stats() {
+    const days = new Set(log.map(l => l.date));
+    let n = 0, d = new Date();
+    if (!days.has(today(d))) d.setDate(d.getDate() - 1);
+    while (days.has(today(d))) { n++; d.setDate(d.getDate() - 1); }
+    const wk = new Date(); wk.setDate(wk.getDate() - 6); const from = today(wk);
+    $('streak').textContent = n;
+    $('week').textContent = log.filter(l => l.date >= from).reduce((a, l) => a + l.min, 0);
+  }
+
+  function renderChips() {
+    $('cats').innerHTML = CATS.map(c => `<button class="chip${c === st.cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+    $('lens').innerHTML = LENS.map(([l], i) => `<button class="chip${i === st.len ? ' on' : ''}" data-l="${i}">${l}</button>`).join('');
+  }
+
+  function renderList() {
+    const doneIds = new Set(log.map(l => l.id));
+    const rows = ROUTINES.filter(r => (st.cat === 'All' || (st.cat === '★ Saved' ? saved.includes(r.id) : r.cat === st.cat)) && LENS[st.len][1](r.min));
+    $('count').textContent = rows.length + (rows.length === 1 ? ' routine' : ' routines');
+    $('list').innerHTML = rows.length ? rows.map(r => `<button class="item" data-id="${esc(r.id)}">
+      <div class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(r.id)}/mqdefault.jpg"><em>${r.min} min</em></div>
+      <div><h3>${esc(r.title)}</h3><p>${esc(r.by)}</p><p>${esc(r.cat)}${doneIds.has(r.id) ? ' · <span class="done">✓ done</span>' : ''}${saved.includes(r.id) ? ' · ★' : ''}</p></div>
+    </button>`).join('') : `<p class="empty">${st.cat === '★ Saved' ? 'Tap ☆ Save on a routine to keep it here.' : 'Nothing at this length yet.'}</p>`;
+  }
+
+  $('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; st.cat = b.dataset.c; save('mob-ui', st); renderChips(); renderList(); });
+  $('lens').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; st.len = +b.dataset.l; save('mob-ui', st); renderChips(); renderList(); });
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) location.hash = 'r-' + b.dataset.id; });
+
+  // ---- player ----
+  let yt, ready = false, cur = null, sound = false, playing = false, pending = null;
+  const setPP = () => { $('pp').textContent = playing ? 'Pause' : 'Play'; };
+  const setSnd = () => { $('snd').textContent = $('fsnd').textContent = sound ? 'Sound off' : 'Sound on'; };
+  function ensurePlayer(id) {
+    if (yt) { if (ready) yt.loadVideoById(id); else pending = id; return; }
+    pending = id;
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('yt', {
+        playerVars: { playsinline: 1, mute: 1, rel: 0, modestbranding: 1, controls: 1, fs: 0 },
+        events: {
+          onReady: () => { ready = true; yt.mute(); if (pending) { yt.loadVideoById(pending); pending = null; } },
+          onStateChange: e => { playing = e.data === 1; if (e.data === 1 && !sound) yt.mute(); setPP(); },
+        }
+      });
+    };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+  }
+
+  function openRoutine(id) {
+    const r = ROUTINES.find(x => x.id === id); if (!r) { location.hash = ''; return; }
+    cur = r;
+    $('pt').textContent = r.title;
+    $('pb').textContent = `${r.by} · ${r.min} min · ${r.cat}`;
+    $('sv').textContent = saved.includes(id) ? '★ Saved' : '☆ Save';
+    const d = log.some(l => l.id === id && l.date === today());
+    $('dn').textContent = d ? '✓ Done today' : 'Mark done'; $('dn').classList.toggle('ok', d);
+    document.body.classList.add('on-play'); window.scrollTo(0, 0);
+    ensurePlayer(id);
+  }
+  function closePlayer() { if (ready) yt.pauseVideo(); full(false); document.body.classList.remove('on-play'); renderList(); stats(); }
+
+  function route() { const h = location.hash.slice(1); if (h.startsWith('r-')) openRoutine(h.slice(2)); else closePlayer(); }
+  addEventListener('hashchange', route);
+  $('back').addEventListener('click', () => { location.hash = ''; });
+
+  $('pp').addEventListener('click', () => { if (!ready) return; if (playing) yt.pauseVideo(); else { if (!sound) yt.mute(); yt.playVideo(); } });
+  const toggleSound = () => { if (!ready) return; sound = !sound; if (sound) { yt.unMute(); yt.setVolume(100); } else yt.mute(); setSnd(); };
+  $('snd').addEventListener('click', toggleSound); $('fsnd').addEventListener('click', toggleSound);
+  $('sv').addEventListener('click', () => { if (!cur) return; const i = saved.indexOf(cur.id); if (i < 0) saved.push(cur.id); else saved.splice(i, 1); save('mob-saved', saved); $('sv').textContent = i < 0 ? '★ Saved' : '☆ Save'; });
+  $('dn').addEventListener('click', () => {
+    if (!cur) return; const t = today(); const i = log.findIndex(l => l.id === cur.id && l.date === t);
+    if (i < 0) log.push({ id: cur.id, date: t, min: cur.min }); else log.splice(i, 1);
+    save('mob-log', log); const d = i < 0; $('dn').textContent = d ? '✓ Done today' : 'Mark done'; $('dn').classList.toggle('ok', d); stats();
+  });
+
+  const v = $('v');
+  function full(on) { v.classList.toggle('full', on); document.body.classList.toggle('is-full', on); if (!on) { v.classList.remove('fill'); $('fit').textContent = 'Fill'; } }
+  $('fs').addEventListener('click', () => { full(true); if (ready && !playing) { if (!sound) yt.mute(); yt.playVideo(); } });
+  $('x').addEventListener('click', () => full(false));
+  $('fit').addEventListener('click', () => { const f = v.classList.toggle('fill'); $('fit').textContent = f ? 'Fit' : 'Fill'; });
+
+  renderChips(); renderList(); stats(); setSnd(); route();
 }
 </script>
 </body>
