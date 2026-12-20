@@ -98,7 +98,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <script>
 {
   const $ = id => document.getElementById(id);
-  const CATS = ['All', 'Full body', 'Hips', 'Lower back', 'Shoulders', 'Legs', 'Neck', 'Morning', 'Recovery', 'Evening', '★ Saved'];
+  const CATS = ['All', 'Full body', 'Hips', 'Lower back', 'Shoulders', 'Legs', 'Neck', 'Monkey flow', 'Morning', 'Recovery', 'Evening', '★ Saved'];
   const LENS = [['Any length', () => true], ['10–15 min', m => m <= 15], ['About 20', m => m >= 16 && m <= 22], ['25–40 min', m => m >= 25]];
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };

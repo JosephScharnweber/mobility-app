@@ -77,4 +77,14 @@ const ROUTINES = [
   ['Evening', '5NhJd1PbXL4', 20, 'Bedtime Yoga for Sleep', 'Yoga With Bird'],
   ['Evening', 'R4R_fR2zlAc', 35, 'Yin Yoga Fascia Release', 'Devi Daly Yoga'],
   ['Evening', 'lkYd39Jut6I', 36, 'Yin for Legs, Hips & Spine', 'Devi Daly Yoga'],
+  // Monkey flow (primal / animal movement flows)
+  ['Monkey flow', 'w-meiemEwhI', 13, 'Animal Movement Flow (Follow Along)', 'Strength Side'],
+  ['Monkey flow', '4jlwG7JPCns', 11, 'Mobility Animal Flow', 'Strength Side'],
+  ['Monkey flow', 'xMmt1SFyaHo', 13, 'Primal Full Body Mobility Routine', 'Strength Side'],
+  ['Monkey flow', 'ILTM7bzEKIA', 24, 'Primal Workout: Strength & Mobility', 'smoov Movement'],
+  ['Monkey flow', 'wpnEt20S19E', 22, 'Advanced Primal Bodyweight Flow', 'smoov Movement'],
+  ['Monkey flow', 'q4TMFIm9LIc', 23, 'GMB Elements Full Workout (Hard)', 'GMB Fitness'],
+  ['Monkey flow', 'NE02QPONhhk', 28, 'Full Body Primal Movement (Beginner)', 'smoov Movement'],
+  ['Monkey flow', 'lsiycVjsoRw', 31, 'Primal Locomotion to Monkey Cartwheels', 'smoov Movement'],
+  ['Monkey flow', 'HH5uaxvyCfI', 33, 'Animal Movements for Lifelong Mobility', 'smoov Movement'],
 ].map(([cat, id, min, title, by]) => ({ cat, id, min, title, by }));
