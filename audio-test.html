@@ -23,6 +23,7 @@ ol{padding-left:20px}li{margin:6px 0}
 .vid.full.fill div,.vid.full.fill iframe{width:max(100vw,177.78vh);height:max(56.25vw,100vh);margin:0;left:50%;top:50%;transform:translate(-50%,-50%)}
 #fit{display:none;position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:68px;margin:0;background:rgba(0,0,0,.55);color:#fff;border-radius:22px;padding:0 14px;font-size:15px}
 .on #fit{display:block}
+.on #snd{position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:136px;margin:0;border-radius:22px;padding:0 14px;font-size:15px;background:rgba(0,0,0,.55);color:#fff}
 @media (orientation:portrait){.vid.full div,.vid.full iframe{width:100vw;height:56.25vw}}
 #x{display:none;position:fixed;z-index:10;top:max(12px,env(safe-area-inset-top));right:12px;margin:0;background:rgba(0,0,0,.55);color:#fff;border-radius:22px;width:44px;padding:0;font-size:22px}
 .on #x{display:block}
@@ -38,8 +39,8 @@ button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;bo
 <li>Tell Claude: did the podcast keep going, pause, or duck?</li>
 </ol>
 <div class="vid" id="v"><div id="p"></div></div>
-<p id="s2" style="color:#9fb3a7;font-size:15px">Tip: turn your phone sideways in full screen. Tap Fill to cover the whole screen, ✕ to exit. For no browser bars at all, add this page to your Home Screen and open it from there.</p>
-<button id="go">Play muted</button><button id="fs">Full screen</button><button id="st">Stop</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button>
+<p id="s2" style="color:#9fb3a7;font-size:15px">Tip: turn your phone sideways in full screen. Tap Fill to cover the whole screen, ✕ to exit. Sound on plays the video's own audio, which pauses your podcast. Sound off brings podcast mode back. For no browser bars at all, add this page to your Home Screen and open it from there.</p>
+<button id="go">Play muted</button><button id="fs">Full screen</button><button id="st">Stop</button><button id="snd">Sound off</button><button id="fit">Fill</button><button id="x" aria-label="Exit full screen">✕</button>
 <p id="s">Loading player…</p>
 <script>
 {
@@ -56,10 +57,13 @@ button{font:inherit;font-weight:600;background:#7fe0a8;color:#0f1412;border:0;bo
       }
     });
   };
-  document.getElementById('go').addEventListener('click', () => { if (player) { player.mute(); player.playVideo(); } });
+  document.getElementById('go').addEventListener('click', () => { if (player) { if (!sound) player.mute(); player.playVideo(); } });
   const v = document.getElementById('v');
   const full = on => { v.classList.toggle('full', on); document.body.classList.toggle('on', on); document.body.style.overflow = on ? 'hidden' : ''; };
-  document.getElementById('fs').addEventListener('click', () => { full(true); if (player) { player.mute(); player.playVideo(); } });
+  document.getElementById('fs').addEventListener('click', () => { full(true); if (player) { if (!sound) player.mute(); player.playVideo(); } });
+  let sound = false;
+  const snd = document.getElementById('snd');
+  snd.addEventListener('click', () => { if (!player) return; sound = !sound; if (sound) { player.unMute(); player.setVolume(100); } else player.mute(); snd.textContent = sound ? 'Sound on' : 'Sound off'; });
   const fit = document.getElementById('fit');
   fit.addEventListener('click', () => { const f = v.classList.toggle('fill'); fit.textContent = f ? 'Fit' : 'Fill'; });
   document.getElementById('x').addEventListener('click', () => full(false));
